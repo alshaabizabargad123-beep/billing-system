@@ -105,7 +105,7 @@ Used by **all printed documents** (A4 and thermal), the logo/watermark, report h
 | `--color-brand-head` | `#E8EEEA` | `--head` | Print table header background |
 | `--color-brand-line` | `#D3DCD6` | `--line` | Print borders |
 | `--color-brand-line-strong` | `#B9C9C1` | — | Print table borders, header rules |
-| `--color-brand-ink` (print text) | `#15241F` | `--ink` | Print body text |
+| `--color-brand-ink-text` | `#15241F` | `--ink` | Print body text |
 | `--color-brand-disc-ink` | `#8a1f1f` | — | Discount text on print |
 | `--color-brand-watermark` | `#000000` at 7 % opacity | `.wm{opacity:.07}` | Logo watermark behind printed invoices |
 | `--color-brand-muted` | `#5A6B64` | `--muted` | Print meta labels |
