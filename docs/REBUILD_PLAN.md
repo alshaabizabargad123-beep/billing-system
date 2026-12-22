@@ -135,23 +135,23 @@ Every legacy screen maps to a React route. Route names are proposals; sections, 
 
 **Permissions** (same 15 legacy flags; enforced server-side):
 
-| Flag | Meaning | Legacy key |
-|---|---|---|
-| create/view invoices | invoices | `inv` |
-| returns | returns | `ret` |
-| vouchers | receipts/payments | `rc` |
-| see other vouchers | entry, journal, other voucher types | `vall` |
-| reports | reports | `rep` |
-| master data | customers & items | `mas` |
-| stock | stock | `stk` |
-| delete documents | delete | `del` |
-| see all reps | else own rep only | `rall` |
-| add within rep pattern | `radd` | `radd` |
-| edit saved invoices | `edit` | `edit` |
-| edit item prices in invoice | `price` | `price` |
-| export tables/files | `exp` | `exp` |
-| edit TXT before export | `txe` | `txe` |
-| see only own documents | `own` | `own` |
+| Legacy key | Meaning |
+|---|---|
+| `inv` | Invoices (create and view) |
+| `ret` | Returns |
+| `rc` | Vouchers (receipts and payments) |
+| `vall` | See other vouchers (entry, journal, other voucher types) |
+| `rep` | Reports |
+| `mas` | Master data (customers and items) |
+| `stk` | Stock |
+| `del` | Delete documents |
+| `rall` | See all reps (otherwise own rep only) |
+| `radd` | Add invoices/returns inside a rep pattern |
+| `edit` | Edit saved invoices |
+| `price` | Edit item prices in an invoice |
+| `exp` | Export tables and files |
+| `txe` | Edit TXT before export |
+| `own` | See only documents one created |
 
 Row visibility rule (identical to legacy `vis()`): admin sees all; `own` → documents created by the user; otherwise `!rall` → created by the user OR rep equals the user's rep; otherwise all. Rep-only users are linked to a rep record and have their rep and warehouse fields locked.
 
@@ -673,7 +673,7 @@ The full register with status is `docs/DECISIONS.md`. Each item is **proposed** 
 
 ## Appendix B — Legacy repository facts
 
-- GitHub `alshaabizabargad123-beep/billing-system`, branch `main`, 2 commits; contents: `index.html` (1,044,937 bytes, 6,881 lines, 45 inline script blocks, 18 inline style blocks, 393 functions) and `README.md` (Arabic).
+- GitHub `alshaabizabargad123-beep/billing-system`, branch `main`, 2 commits; contents: `index.html` (1,044,937 bytes, 6,881 lines, 45 script blocks, 19 style blocks, 393 functions) and `README.md` (Arabic).
 - The inline script contains the same 393 functions as the separately split copy in `D:\projects\alshaabi-organization-reciepts-system\js` — the split is a mechanical extraction of this file, not a newer version.
 - The currently hosted Netlify URL serves an older monolithic build (~873 KB HTML) that differs from the repo `index.html`; `docs/LEGACY_AUDIT.md` covers both.
 - The legacy file itself remains the specification and test oracle until the new system reaches cutover.
