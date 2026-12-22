@@ -1,0 +1,12 @@
+#!/bin/sh
+# Reject direct pushes to main. Open a pull request from dev instead.
+while read local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main)
+      printf '%s\n' "pre-push: direct pushes to main are not allowed." >&2
+      printf '%s\n' "pre-push: push your branch and open a pull request." >&2
+      exit 1
+      ;;
+  esac
+done
+exit 0
