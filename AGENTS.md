@@ -11,6 +11,7 @@ Read the pointed document when the condition matches; fix the source rather than
 | When | Read |
 |---|---|
 | Before building, reviewing, or questioning anything | `docs/REBUILD_PLAN.md` (architecture, domain rules, phases) |
+| Before deciding what the system must do, or whether a legacy behaviour is in scope | `docs/SPEC.md` (numbered requirements from the Arabic application guide, verified against `index.html`) |
 | Before writing or reviewing any UI, print template, or style | `DESIGN.md` (tokens, typography, components, print rules) |
 | Before implementing a decision or proposing a new one | `docs/DECISIONS.md` (status of D-01…D-15; `proposed` is not decided) |
 | When touching legacy behaviour, exports, or migration | `docs/LEGACY_AUDIT.md` and the legacy `index.html` (kept as reference and test oracle) |
@@ -22,7 +23,7 @@ Docs phase. The legacy `index.html` (one 1.04 MB file) and its Arabic `README.md
 
 ## Repository map
 
-- `docs/` — `REBUILD_PLAN.md` (the build plan), `DECISIONS.md` (living register), `LEGACY_AUDIT.md` (audit of the old app), `plans/` (per-phase implementation plans, created when a phase starts).
+- `docs/` — `SPEC.md` (product specification with requirement IDs), `REBUILD_PLAN.md` (the build plan), `DECISIONS.md` (living register), `LEGACY_AUDIT.md` (audit of the old app), `sources/` (original source documents, including the Arabic application guide PDF), `plans/` (per-phase implementation plans, created when a phase starts).
 - `DESIGN.md` — visual design system to preserve (root).
 - `.agents/skills/` — installed agent skills (table below).
 - `.githooks/pre-push` — blocks direct pushes to `main`; activate with `git config core.hooksPath .githooks`.

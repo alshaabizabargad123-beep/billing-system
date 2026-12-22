@@ -19,7 +19,8 @@ Core goals: real multi-user concurrency (the legacy app overwrote one shared dat
 
 | Document | What it covers |
 |---|---|
-| [`docs/REBUILD_PLAN.md`](docs/REBUILD_PLAN.md) | **Start here.** Architecture, stack research, data model, API, offline sync, exports, migration, roadmap, risks, open decisions |
+| [`docs/REBUILD_PLAN.md`](docs/REBUILD_PLAN.md) | **Start here for the build.** Architecture, stack research, data model, API, offline sync, exports, migration, roadmap, risks, open decisions |
+| [`docs/SPEC.md`](docs/SPEC.md) | **Product specification.** English translation of the company's Arabic application guide, organised as numbered requirements and verified against the legacy source; original PDF in `docs/sources/` |
 | [`DESIGN.md`](DESIGN.md) | Design system to preserve: colour tokens, typography, components, print/thermal templates, Tailwind theme mapping |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Living register of decisions (D-01 … D-15) with status and recommendation |
 | [`docs/LEGACY_AUDIT.md`](docs/LEGACY_AUDIT.md) | Audit of the legacy single-file app: bugs, security, data-loss risks |
@@ -34,7 +35,7 @@ Core goals: real multi-user concurrency (the legacy app overwrote one shared dat
 ├─ AGENTS.md           agent and contributor guide
 ├─ DESIGN.md           design system
 ├─ CHANGELOG.md
-├─ docs/               rebuild plan, decision register, legacy audit, future phase plans
+├─ docs/               spec, rebuild plan, decision register, legacy audit, sources/ (original PDF), future phase plans
 ├─ .agents/skills/     installed agent skills (git workflow, grilling, handoff, code review, TDD, …)
 ├─ .githooks/          pre-push hook: direct pushes to main are rejected
 └─ (target) apps/web, apps/api, packages/shared, docker-compose.yml

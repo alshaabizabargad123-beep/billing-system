@@ -6,6 +6,7 @@
 
 **Related documents**
 
+- `docs/SPEC.md` — the product specification: every requirement of the legacy system (from the Arabic application guide `docs/sources/system-explanation-ar.pdf`, verified against `index.html`), with stable requirement IDs.
 - `DESIGN.md` — the visual design system to preserve (colours, typography, components, print templates).
 - `docs/LEGACY_AUDIT.md` — the audit of the legacy single-file app (bugs, security, data-loss risks).
 - `docs/DECISIONS.md` — the living decision register (D-01 … D-15).
@@ -105,7 +106,7 @@ Alshaabi Group trades dates (تمر) and packaging. Field sales reps (مندوب
 | Missing PWA assets; CDN dependencies without pinning | Built-in PWA (Workbox), self-hosted fonts, no runtime CDN |
 | Leftover `window.claude` hook, dead code, no docs/tests/git flow | Removed; README, AGENTS, ADR/proposal records, tests, CI |
 
-**Drop:** Firebase/Firestore sync, Google sign-in and guest-approval flow, `localStorage` as the database, `wipeAll` from the client, inline `onclick` handlers, Google Fonts runtime dependency, pdf.js CDN for customer PDF import (see §19; legacy PDF import may return later as a server-side import if needed).
+**Drop:** Firebase/Firestore sync, Google sign-in and guest-approval flow, `localStorage` as the database, `wipeAll` from the client, inline `onclick` handlers, Google Fonts runtime dependency, and the pdf.js CDN (pdf.js is bundled locally instead — customer PDF import stays in scope, `CUS-02`).
 
 ---
 
@@ -117,7 +118,7 @@ Every legacy screen maps to a React route. Route names are proposals; sections, 
 |---|---|---|
 | `scrLogin` / `scrSetup` | `/login`, `/setup` (first admin only) | Username + password login; first-run admin creation |
 | `scrHome` | `/` | Today KPIs, period chips (today/7 days/month/all), currency toggle, 14-day chart, receivables, cash boxes (131/132), by-rep table, top items, top customers, recent invoices, section tiles with editable colours/shapes; mobile rep home tiles |
-| `scrInvoice` | `/invoices/new`, `/invoices/:id`, `/returns/new`, `/returns/:id` | Header fields, item grid with suggestions, gifts, discounts, additions, invoice discount, mixed payment, stock warning, TXT/Excel row import, copy last invoice for customer, prev/next/first/last navigation, save/delete, print A4, thermal, PDF, Excel, TXT; sales-pattern (itype) hub tabs |
+| `scrInvoice` | `/invoices/new`, `/invoices/:id`, `/returns/new`, `/returns/:id` | Header fields, merged code+name item grid with suggestions, gift rows and gift qty, discounts and additions, **editing a line total back-calculates the unit price** (permission `price`), auto-added blank row, invoice discount, mixed payment, stock warning, TXT/Excel row import, copy last invoice for customer, prev/next/first/last navigation, save/delete, print A4, thermal, PDF, Excel, TXT; sales-pattern (itype) hub tabs; **two-copy printing (customer copy + rep copy)**; automatic Sham Cash voucher and mixed-payment journal line |
 | `scrList` | `/invoices`, `/returns` | Date range, customer search, rep tabs, grouped rows, returns block, totals per currency (cash/credit), Excel export, edit/print/thermal/delete |
 | `scrReceipts` | `/vouchers/new`, `/vouchers/:id`, `/vouchers` | Receipt/payment voucher, Sham Cash method, customer/any-account suggestions, exchange rate + equivalent, amount in words, save/print A4/thermal/PDF/Excel, list with filters and totals, daily vouchers Excel, saved-voucher tabs (entry, journal SYP/USD, custom voucher types) |
 | `scrJournal` | `/journals/:id?` | Daily journal per rep/currency, auto lines (read-only), manual lines, previous/running/final balance, navigation by number, save/delete/print A4 landscape, export TXT by date range, saved list |
@@ -125,12 +126,12 @@ Every legacy screen maps to a React route. Route names are proposals; sections, 
 | `scrStock` | `/stock` | Load/unload movement form, rep warehouse, main warehouse (add new), rows with paste from Excel, total pieces, save/print/new, balance table for rep, movements log, print and Excel export of balance |
 | `scrAccounts` | `/statements`, `/statements/:key` | Customer list with balances (filters, currency, sort, zero toggle), totals, currency choice, statement detail (currency, date range, show cash invoices, show items), print landscape, open source document |
 | `scrChart` | `/chart` (tabs: الدليل، الزبائن، دفتر الأستاذ، نشرة الأسعار) | Accounts tree with rollups, add/edit/delete account card (parent, currency, customer link, manual balance), search; customer directory; ledger per account with date range and print; price list |
-| `scrCustomers` | `/customers` | Add/search/edit/delete, Excel/CSV/paste import, PDF export of list, customer groups by parent account, assign rep |
-| `scrItems` | `/items` | Add/search/edit/delete, paste import, unit, reference price, auto-learned first price |
-| `scrReports` | `/reports` | Date range + rep filter, summary, daily yield, rep summary, top items, top customers, rep detail report (print), daily TXT export by type and combined |
-| `scrAdmin` | `/admin` | Document-type management (invoice/voucher types), TXT export per rep, TXT edit permission, links to settings |
-| `scrSettings` | `/settings` | Logo + watermark, next numbers, reps + warehouses + per-rep counters, current username, section colours/shapes, users + permissions + PIN/password, backup/restore, danger zone (admin only, with server confirmation + automatic backup) |
-| print outputs | `/print/...` routes | A4 invoice/return, thermal 80 mm invoice/return, A4 voucher, thermal voucher, journal, entry, stock movement, stock balance, statement, ledger, rep report, account card |
+| `scrCustomers` | `/customers` | Add/search/edit/delete, Excel/CSV/TSV/TXT and paste import, customer PDF import (pdf.js bundled locally), PDF export of list, customer groups by parent account, assign rep |
+| `scrItems` | `/items` (tabs: الدليل، حركة مادة، حركة الفواتير حسب المستودع) | Add/search/edit/delete, paste and Excel/CSV import, unit, reference price, auto-learned first price; **item movement report** (per item with optional date range/warehouse: in, out, running balance, totals) and **invoice movement by warehouse** (counts, quantities, net values, clickable invoice list) |
+| `scrReports` | `/reports` | Date range + rep filter, summary, daily yield, rep summary, top 15 items, top 10 customers per currency, rep detail report (print), quick customer statement by name/account over the report range (print), daily TXT export by type and combined |
+| `scrAdmin` | `/admin` | Document-type management (invoice/voucher types), TXT export per rep, TXT edit permission, TXT column config, links to settings |
+| `scrSettings` | `/settings` | Logo + watermark, next numbers, reps + warehouses + per-rep counters + cash-box accounts (`boxS`/`boxD`) + customer groups, current username, section colours/shapes, users + permissions + PIN/password, backup/restore, danger zone (admin only, with server confirmation + automatic backup) |
+| print outputs | `/print/...` routes | A4 invoice/return **in two copies (نسخة الزبون، نسخة المندوب)**, thermal 80 mm invoice/return (two copies), A4 voucher, thermal voucher, journal, entry, stock movement, stock balance, statement, ledger, rep report, account card |
 | global | shell | Top bar, sub-nav, ribbon, hub tabs, mobile bottom nav + more sheet, suggestions, keyboard shortcuts (Alt+1..0, Ctrl+S, Ctrl+P, Alt+N, Ins, Ctrl+F, modal keys), Android back behaviour mapped to router history |
 
 **Permissions** (same 15 legacy flags; enforced server-side):
@@ -533,7 +534,7 @@ Recommendation: **Netlify for web + Railway or Render for the API container + ma
 2. **Importer CLI** (`apps/api/scripts/migrate-legacy.ts`): validates the JSON, stages and transforms it in dependency order (accounts → customers → items → reps → users placeholders → document types → settings → exchange rates → invoices+lines → vouchers → journals+lines → entries+lines → stock moves+lines → counters), preserving `legacy_id`, document numbers, `by`/`rep` names, notes and timestamps. Idempotent re-runs; `--dry-run` prints counts and totals.
 3. **Reconciliation report:** document counts per type/rep; sums per currency for invoices (sub/disc/net), vouchers, journals, entries, stock; per-rep number continuity; orphan references (account codes, customers, items); flagged anomalies (duplicate numbers created by the old sync, non-numeric numbers, zero/negative values). The lead signs off the report before go-live.
 4. **Users:** legacy PIN hashes are not migrated. Create real accounts for active employees with temporary passwords (forced change); preserve legacy usernames on documents for history/visibility. Assign roles, permissions, rep links.
-5. **Seeds:** accounts 4,344, customers ~4,005, items 377 from the consolidated JSON seed loader — additive only, skipped when data exists. (Legacy PDF import of customers is replaced by the migration; a server-side PDF import can be revisited later.)
+5. **Seeds:** accounts 4,344, customers ~4,005, items 377 from the consolidated JSON seed loader — additive only, skipped when data exists. Customer PDF import (`CUS-02`) stays in scope: bundle pdf.js locally (no CDN) or run text extraction server-side when the customers slice is built.
 6. **Cutover:** announce a freeze window → final backup/export → run importer → verify reconciliation → smoke tests on production (login, create invoice, print, export TXT sample, open statement) → employees switch to the new URL. Legacy stays read-only for 30 days (exported JSON + old site), then Firebase is deleted.
 7. **Rollback:** if a blocker appears during the freeze window, keep using legacy (no writes lost because legacy writes are frozen); after cutover, rollback means restoring the pre-cutover legacy state and fixing forward — new-system writes since cutover are exported so nothing is lost.
 
@@ -557,7 +558,7 @@ Each phase ends with gates green, a `CHANGELOG.md` entry, and a review with the 
 |---|---|
 | 1.1 Schema: master data | Full Prisma schema for users/reps/document types/customers/items/accounts/settings/audit + seed data JSON (consolidated from legacy) + non-destructive seed command |
 | 1.2 Users, reps, types API + admin UI | User CRUD, permissions editor, password reset, reps/warehouses/counters, document types; settings screen (logo, watermark, counters, section colours, users) |
-| 1.3 Customers & items | CRUD, search, Excel/CSV/paste import, groups, rep assignment, price learning field; customers PDF export (print route) |
+| 1.3 Customers & items | CRUD, search, Excel/CSV/paste import, PDF import (bundled pdf.js) and PDF export, groups, rep assignment, price learning field; item-movement and warehouse invoice-movement reports (`CUS-04`) can land in Phase 4 with reports |
 | 1.4 Accounts & price list | Account tree CRUD, rollups, customer link, manual balance, price list endpoint/screen |
 | 1.5 Audit & backup | Audit log wiring + admin viewer, JSON backup export |
 
@@ -566,8 +567,8 @@ Each phase ends with gates green, a `CHANGELOG.md` entry, and a review with the 
 |---|---|
 | 2.1 Shared domain + golden tests | Money, totals, discounts, gifts, mixed payment, currency conversion, amount in words, Arabic normalisation, TXT builder; fixtures from legacy |
 | 2.2 Invoices API | Create/update/delete/list/get with numbering, document effects, stock warning, audit, idempotency, sync change log |
-| 2.3 Invoice screen (desktop + mobile) | Full header, editable grid with combobox cells, gifts, discounts, additions, mixed payment, stock warning, TXT/Excel row import, copy last invoice, navigation, save/edit/delete |
-| 2.4 Print routes | A4 invoice/return, thermal 80 mm, print/PDF via print dialog, Ctrl+P, print preview parity review |
+| 2.3 Invoice screen (desktop + mobile) | Full header, editable grid with combobox cells, gifts, discounts, additions, **line-total back-calculation of unit price** (`price` permission), auto blank row, mixed payment, stock warning, TXT/Excel row import, copy last invoice, navigation, save/edit/delete (SPEC `INV-01`…`INV-23`) |
+| 2.4 Print routes | A4 invoice/return **in two copies (customer + rep)**, thermal 80 mm (two copies), print/PDF via print dialog, Ctrl+P, print preview parity review |
 | 2.5 Lists & exports | Invoices/returns lists with filters, rep tabs, returns block, totals, `.xlsx` export |
 | 2.6 Sync engine v1 | Dexie mirror + outbox + `/sync/push`, `/sync/pull`, number blocks, sync chip, offline E2E scenario |
 | 2.7 Demo rehearsal | Rep phone offline → invoice → print → sync → office sees → TXT export sample compared with legacy |
@@ -585,8 +586,8 @@ Each phase ends with gates green, a `CHANGELOG.md` entry, and a review with the 
 |---|---|
 | 4.1 Stock | Movements CRUD, balance, paste rows, print/export, wiring into invoice stock warning |
 | 4.2 Statements | List with balances/filters, detail with currency/date/options, print, open document |
-| 4.3 Chart, ledger, price list | Accounts tab set, ledger with running balance and print, customer directory, price list |
-| 4.4 Reports & dashboard | Summary, daily yield, rep summary, top items/customers, rep report print, daily TXT export, dashboard KPIs/chart/tiles |
+| 4.3 Chart, ledger, price list | Accounts tab set, ledger with running balance and print, customer directory, price list; items tabs: item movement & invoice movement by warehouse (`CUS-04`) |
+| 4.4 Reports & dashboard | Summary, daily yield, rep summary, top 15 items, top 10 customers per currency, quick statement by name/account, rep report print, daily TXT export, dashboard KPIs/chart/tiles |
 
 ### Phase 5 — Exports contract, migration, hardening, cutover
 | Slice | Outcome |
@@ -597,7 +598,7 @@ Each phase ends with gates green, a `CHANGELOG.md` entry, and a review with the 
 | 5.4 Hardening & UAT | Security review, backup/restore drill, load sanity test, employee UAT fixes, documentation |
 | 5.5 Cutover & retirement | Freeze, final migration, smoke tests, switch URL, legacy read-only window, Firebase deletion |
 
-**Optional after v1 (not in scope unless the lead asks):** period locking after Al Ameen export, server-side PDF archive, customer PDF import, barcode scanning for items, multi-branch tenancy, English UI.
+**Optional after v1 (not in scope unless the lead asks):** period locking after Al Ameen export, server-side PDF archive, barcode scanning for items, multi-branch tenancy, English UI.
 
 ---
 
@@ -641,7 +642,7 @@ The full register with status is `docs/DECISIONS.md`. Each item is **proposed** 
 
 ## 23. Immediate next steps
 
-1. **Lead reads this plan, `DESIGN.md`, and `docs/DECISIONS.md`.**
+1. **Lead reads this plan, `docs/SPEC.md`, `DESIGN.md`, and `docs/DECISIONS.md`.**
 2. **Grilling round** (using the `grilling` skill) on the open decisions — starting with D-01 to D-05 and D-08 — so each becomes `accepted` or is changed before scaffolding.
 3. Collect the legacy inputs needed later: latest Firestore export / device backups, sample Al Ameen TXT files, production TXT column settings, list of active employees and reps.
 4. Phase 0 begins: scaffold the workspace, tokens, API skeleton, auth; push the first slices through the PR workflow.
@@ -676,4 +677,5 @@ The full register with status is `docs/DECISIONS.md`. Each item is **proposed** 
 - GitHub `alshaabizabargad123-beep/billing-system`, branch `main`, 2 commits; contents: `index.html` (1,044,937 bytes, 6,881 lines, 45 script blocks, 19 style blocks, 393 functions) and `README.md` (Arabic).
 - The inline script contains the same 393 functions as the separately split copy in `D:\projects\alshaabi-organization-reciepts-system\js` — the split is a mechanical extraction of this file, not a newer version.
 - The currently hosted Netlify URL serves an older monolithic build (~873 KB HTML) that differs from the repo `index.html`; `docs/LEGACY_AUDIT.md` covers both.
+- The company's Arabic application guide (3 pages, `docs/sources/system-explanation-ar.pdf`) is translated into `docs/SPEC.md`. Its full functional inventory matched the repo `index.html`: reverse unit-price calculation from a line total, two-copy invoice printing (customer + rep), item-movement and warehouse invoice-movement tabs on the items screen, top-15 items / top-10 customers per currency, per-rep cash-box accounts (`boxS`/`boxD`), customer PDF import, and the confirmation-intercepting shortcuts. These were folded into §5 and §10 of this plan.
 - The legacy file itself remains the specification and test oracle until the new system reaches cutover.

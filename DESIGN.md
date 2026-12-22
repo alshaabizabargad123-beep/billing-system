@@ -217,6 +217,7 @@ Printed output is the **green/gold brand layer**. Each document prints from its 
 | Account card (print) | A4 | Al-Ameen-style card frame (`#9aa7a0` border, `#f8faf8` tint) |
 
 - Print fonts are the same self-hosted families (Amiri + IBM Plex Sans Arabic); nothing is fetched at print time.
+- **Invoices print in two labelled copies** on separate pages: **نسخة الزبون** (customer copy) first, then **نسخة المندوب** (rep copy) — both for A4 and thermal (legacy `INV-19` / `PRT-01`; label style: centred, 13 px, bold, 4 px bottom margin).
 - Thermal mode toggle in the top bar makes every document print at 80 mm (legacy behaviour, kept as a per-device preference).
 - PDF: "طباعة → حفظ كملف PDF" from the print route produces text-based Arabic PDFs; optional server-side PDF (same templates) is decision D-09.
 
